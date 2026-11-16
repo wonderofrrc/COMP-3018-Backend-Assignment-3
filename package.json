@@ -20,7 +20,8 @@
   "homepage": "https://github.com/wonderofrrc/COMP-3018-Backend-Assignment-3#readme",
   "description": "COMP-3018 Assignment 3 Event Registration API",
   "dependencies": {
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "firebase-admin": "^14.5.1"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
