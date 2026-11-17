@@ -1,3 +1,9 @@
+import {
+    DocumentData,
+    DocumentSnapshot,
+    QueryDocumentSnapshot,
+    QuerySnapshot,
+} from "firebase-admin/firestore";
 import { Event } from "../models/eventModel";
 import {
     createDocument,
@@ -27,10 +33,7 @@ export type UpdateEventInput = {
     category?: string;
 };
 
-const mapEvent = (
-    id: string,
-    data: FirebaseFirestore.DocumentData
-): Event => {
+const mapEvent = (id: string, data: DocumentData): Event => {
     return {
         id: id,
         name: data.name as string,
@@ -46,10 +49,9 @@ const mapEvent = (
 
 export const getAllEvents = async (): Promise<Event[]> => {
     try {
-        const snapshot: FirebaseFirestore.QuerySnapshot =
-            await getDocuments(COLLECTION);
+        const snapshot: QuerySnapshot = await getDocuments(COLLECTION);
         const events: Event[] = snapshot.docs.map(
-            (doc: FirebaseFirestore.QueryDocumentSnapshot): Event => {
+            (doc: QueryDocumentSnapshot): Event => {
                 return mapEvent(doc.id, doc.data());
             }
         );
@@ -61,14 +63,16 @@ export const getAllEvents = async (): Promise<Event[]> => {
 
 export const getEventById = async (id: string): Promise<Event | null> => {
     try {
-        const doc: FirebaseFirestore.DocumentSnapshot | null =
-            await getDocumentById(COLLECTION, id);
+        const doc: DocumentSnapshot | null = await getDocumentById(
+            COLLECTION,
+            id
+        );
 
         if (!doc) {
             return null;
         }
 
-        return mapEvent(doc.id, doc.data() as FirebaseFirestore.DocumentData);
+        return mapEvent(doc.id, doc.data() as DocumentData);
     } catch (error: unknown) {
         throw error;
     }
@@ -100,8 +104,10 @@ export const updateEvent = async (
     eventData: UpdateEventInput
 ): Promise<Event | null> => {
     try {
-        const existing: FirebaseFirestore.DocumentSnapshot | null =
-            await getDocumentById(COLLECTION, id);
+        const existing: DocumentSnapshot | null = await getDocumentById(
+            COLLECTION,
+            id
+        );
 
         if (!existing) {
             return null;
@@ -121,8 +127,10 @@ export const updateEvent = async (
 
 export const deleteEvent = async (id: string): Promise<boolean> => {
     try {
-        const existing: FirebaseFirestore.DocumentSnapshot | null =
-            await getDocumentById(COLLECTION, id);
+        const existing: DocumentSnapshot | null = await getDocumentById(
+            COLLECTION,
+            id
+        );
 
         if (!existing) {
             return false;
