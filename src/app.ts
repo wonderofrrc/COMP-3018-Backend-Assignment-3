@@ -1,0 +1,11 @@
+import express, { Express } from "express";
+import healthRouter from "./api/v1/routes/healthRoutes";
+import eventRouter from "./api/v1/routes/eventRoutes";
+
+const app: Express = express();
+
+app.use(express.json());
+app.use("/api/v1", healthRouter);
+app.use("/api/v1/events", eventRouter);
+
+export default app;
