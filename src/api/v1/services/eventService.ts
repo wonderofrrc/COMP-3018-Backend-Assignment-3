@@ -1,8 +1,10 @@
 import { Event } from "../models/eventModel";
 import {
     createDocument,
+    deleteDocument,
     getDocumentById,
     getDocuments,
+    updateDocument,
 } from "../repositories/firestoreRepository";
 
 const COLLECTION: string = "events";
@@ -14,6 +16,15 @@ export type CreateEventInput = {
     registrationCount: number;
     status: string;
     category: string;
+};
+
+export type UpdateEventInput = {
+    name?: string;
+    date?: Date;
+    capacity?: number;
+    registrationCount?: number;
+    status?: string;
+    category?: string;
 };
 
 const mapEvent = (
@@ -79,6 +90,46 @@ export const createEvent = async (
             newEventData
         );
         return { id: id, ...newEventData };
+    } catch (error: unknown) {
+        throw error;
+    }
+};
+
+export const updateEvent = async (
+    id: string,
+    eventData: UpdateEventInput
+): Promise<Event | null> => {
+    try {
+        const existing: FirebaseFirestore.DocumentSnapshot | null =
+            await getDocumentById(COLLECTION, id);
+
+        if (!existing) {
+            return null;
+        }
+
+        const updateData: UpdateEventInput & { updatedAt: Date } = {
+            ...eventData,
+            updatedAt: new Date(),
+        };
+
+        await updateDocument<Event>(COLLECTION, id, updateData);
+        return await getEventById(id);
+    } catch (error: unknown) {
+        throw error;
+    }
+};
+
+export const deleteEvent = async (id: string): Promise<boolean> => {
+    try {
+        const existing: FirebaseFirestore.DocumentSnapshot | null =
+            await getDocumentById(COLLECTION, id);
+
+        if (!existing) {
+            return false;
+        }
+
+        await deleteDocument(COLLECTION, id);
+        return true;
     } catch (error: unknown) {
         throw error;
     }
