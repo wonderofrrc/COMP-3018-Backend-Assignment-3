@@ -84,4 +84,25 @@ describe("create event validation", (): void => {
         });
         expect(mockNext).not.toHaveBeenCalled();
     });
+
+    it("should apply default values for optional fields", (): void => {
+        // Arrange
+        mockReq.body = {
+            name: "Small Event",
+            date: "2027-12-25T09:00:00.000Z",
+            capacity: 5,
+        };
+        const middleware: ReturnType<typeof validateRequest> =
+            validateRequest(eventSchemas.create);
+
+        // Act
+        middleware(mockReq as Request, mockRes as Response, mockNext);
+
+        // Assert
+        expect(mockNext).toHaveBeenCalled();
+        expect(mockRes.status).not.toHaveBeenCalled();
+        expect(mockReq.body.registrationCount).toBe(0);
+        expect(mockReq.body.status).toBe("active");
+        expect(mockReq.body.category).toBe("general");
+    });
 });
