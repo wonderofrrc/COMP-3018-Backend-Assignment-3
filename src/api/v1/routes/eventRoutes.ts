@@ -13,10 +13,22 @@ router.post(
     eventController.createEvent
 );
 
-router.get("/:id", eventController.getEventById);
+router.get(
+    "/:id",
+    validateRequest(eventSchemas.getById),
+    eventController.getEventById
+);
 
-router.put("/:id", eventController.updateEvent);
+router.put(
+    "/:id",
+    validateRequest(eventSchemas.update),
+    eventController.updateEvent
+);
 
-router.delete("/:id", eventController.deleteEvent);
+router.delete(
+    "/:id",
+    validateRequest(eventSchemas.delete),
+    eventController.deleteEvent
+);
 
 export default router;
