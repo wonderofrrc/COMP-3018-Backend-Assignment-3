@@ -61,4 +61,27 @@ describe("create event validation", (): void => {
         });
         expect(mockNext).not.toHaveBeenCalled();
     });
+
+    it("should return 400 when registrationCount exceeds capacity", (): void => {
+        // Arrange
+        mockReq.body = {
+            name: "Overbooked Event",
+            date: "2027-12-25T09:00:00.000Z",
+            capacity: 100,
+            registrationCount: 150,
+        };
+        const middleware: ReturnType<typeof validateRequest> =
+            validateRequest(eventSchemas.create);
+
+        // Act
+        middleware(mockReq as Request, mockRes as Response, mockNext);
+
+        // Assert
+        expect(mockRes.status).toHaveBeenCalledWith(400);
+        expect(mockRes.json).toHaveBeenCalledWith({
+            message:
+                'Validation error: "registrationCount" must be less than or equal to ref:capacity',
+        });
+        expect(mockNext).not.toHaveBeenCalled();
+    });
 });
