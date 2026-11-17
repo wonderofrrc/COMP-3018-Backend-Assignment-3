@@ -1,3 +1,14 @@
+import {
+    DocumentData,
+    DocumentReference,
+    DocumentSnapshot,
+    Query,
+    QueryDocumentSnapshot,
+    QuerySnapshot,
+    Transaction,
+    UpdateData,
+    WriteBatch,
+} from "firebase-admin/firestore";
 import { db } from "../../../../config/firebaseConfig";
 import { FirestoreDataTypes } from "../types/firestore";
 
@@ -8,11 +19,11 @@ interface FieldValuePair {
 
 /**
  * Executes a series of operations within a Firestore transaction.
- * @param {(transaction: FirebaseFirestore.Transaction) => Promise<T>} operations - Function containing the operations to perform within the transaction.
+ * @param {(transaction: Transaction) => Promise<T>} operations - Function containing the operations to perform within the transaction.
  * @returns {Promise<T>} - The result of the transaction.
  */
 export const runTransaction = async <T>(
-    operations: (transaction: FirebaseFirestore.Transaction) => Promise<T>
+    operations: (transaction: Transaction) => Promise<T>
 ): Promise<T> => {
     try {
         return await db.runTransaction(operations);
@@ -35,15 +46,15 @@ export const createDocument = async <T>(
     id?: string
 ): Promise<string> => {
     try {
-        let docRef: FirebaseFirestore.DocumentReference;
+        let docRef: DocumentReference;
 
         if (id) {
             docRef = db.collection(collectionName).doc(id);
-            await docRef.set(data as FirebaseFirestore.DocumentData);
+            await docRef.set(data as DocumentData);
         } else {
             docRef = await db
                 .collection(collectionName)
-                .add(data as FirebaseFirestore.DocumentData);
+                .add(data as DocumentData);
         }
 
         return docRef.id;
@@ -59,11 +70,11 @@ export const createDocument = async <T>(
 /**
  * Retrieves all documents from a specified Firestore collection.
  * @param {string} collectionName - The name of the collection.
- * @returns {Promise<FirebaseFirestore.QuerySnapshot>} - A QuerySnapshot containing all documents.
+ * @returns {Promise<QuerySnapshot>} - A QuerySnapshot containing all documents.
  */
 export const getDocuments = async (
     collectionName: string
-): Promise<FirebaseFirestore.QuerySnapshot> => {
+): Promise<QuerySnapshot> => {
     try {
         return await db.collection(collectionName).get();
     } catch (error: unknown) {
@@ -79,14 +90,14 @@ export const getDocuments = async (
  * Retrieves a document by its ID from a specified Firestore collection.
  * @param {string} collectionName - The name of the collection.
  * @param {string} id - The ID of the document to retrieve.
- * @returns {Promise<FirebaseFirestore.DocumentSnapshot | null>} - The document or null if it doesn't exist.
+ * @returns {Promise<DocumentSnapshot | null>} - The document or null if it doesn't exist.
  */
 export const getDocumentById = async (
     collectionName: string,
     id: string
-): Promise<FirebaseFirestore.DocumentSnapshot | null> => {
+): Promise<DocumentSnapshot | null> => {
     try {
-        const doc: FirebaseFirestore.DocumentSnapshot = await db
+        const doc: DocumentSnapshot = await db
             .collection(collectionName)
             .doc(id)
             .get();
@@ -116,7 +127,7 @@ export const updateDocument = async <T>(
         await db
             .collection(collectionName)
             .doc(id)
-            .update(data as FirebaseFirestore.UpdateData<FirebaseFirestore.DocumentData>);
+            .update(data as UpdateData<DocumentData>);
     } catch (error: unknown) {
         const errorMessage: string =
             error instanceof Error ? error.message : "Unknown error";
@@ -131,16 +142,16 @@ export const updateDocument = async <T>(
  * Can operate within a transaction if provided, otherwise performs a direct delete.
  * @param {string} collectionName - The name of the collection.
  * @param {string} id - The ID of the document to delete.
- * @param {FirebaseFirestore.Transaction} [transaction] - Optional Firestore transaction.
+ * @param {Transaction} [transaction] - Optional Firestore transaction.
  * @returns {Promise<void>}
  */
 export const deleteDocument = async (
     collectionName: string,
     id: string,
-    transaction?: FirebaseFirestore.Transaction
+    transaction?: Transaction
 ): Promise<void> => {
     try {
-        const docRef: FirebaseFirestore.DocumentReference = db
+        const docRef: DocumentReference = db
             .collection(collectionName)
             .doc(id);
         if (transaction) {
@@ -162,16 +173,16 @@ export const deleteDocument = async (
  * Can operate within a transaction if provided, otherwise performs a batch delete.
  * @param {string} collectionName - The name of the collection to delete from.
  * @param {FieldValuePair[]} fieldValuePairs - An array of field-value pairs to filter on.
- * @param {FirebaseFirestore.Transaction} [transaction] - Optional Firestore transaction object.
+ * @param {Transaction} [transaction] - Optional Firestore transaction object.
  * @returns {Promise<void>}
  */
 export const deleteDocumentsByFieldValues = async (
     collectionName: string,
     fieldValuePairs: FieldValuePair[],
-    transaction?: FirebaseFirestore.Transaction
+    transaction?: Transaction
 ): Promise<void> => {
     try {
-        let query: FirebaseFirestore.Query = db.collection(collectionName);
+        let query: Query = db.collection(collectionName);
 
         fieldValuePairs.forEach(
             ({ fieldName, fieldValue }: FieldValuePair): void => {
@@ -179,20 +190,20 @@ export const deleteDocumentsByFieldValues = async (
             }
         );
 
-        let snapshot: FirebaseFirestore.QuerySnapshot;
+        let snapshot: QuerySnapshot;
 
         if (transaction) {
             snapshot = await transaction.get(query);
             snapshot.docs.forEach(
-                (doc: FirebaseFirestore.QueryDocumentSnapshot): void => {
+                (doc: QueryDocumentSnapshot): void => {
                     transaction.delete(doc.ref);
                 }
             );
         } else {
             snapshot = await query.get();
-            const batch: FirebaseFirestore.WriteBatch = db.batch();
+            const batch: WriteBatch = db.batch();
             snapshot.docs.forEach(
-                (doc: FirebaseFirestore.QueryDocumentSnapshot): void => {
+                (doc: QueryDocumentSnapshot): void => {
                     batch.delete(doc.ref);
                 }
             );
