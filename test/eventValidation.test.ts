@@ -39,4 +39,26 @@ describe("create event validation", (): void => {
         });
         expect(mockNext).not.toHaveBeenCalled();
     });
+
+    it("should return 400 when name is too short", (): void => {
+        // Arrange
+        mockReq.body = {
+            name: "AB",
+            date: "2027-12-25T09:00:00.000Z",
+            capacity: 100,
+        };
+        const middleware: ReturnType<typeof validateRequest> =
+            validateRequest(eventSchemas.create);
+
+        // Act
+        middleware(mockReq as Request, mockRes as Response, mockNext);
+
+        // Assert
+        expect(mockRes.status).toHaveBeenCalledWith(400);
+        expect(mockRes.json).toHaveBeenCalledWith({
+            message:
+                'Validation error: "name" length must be at least 3 characters long',
+        });
+        expect(mockNext).not.toHaveBeenCalled();
+    });
 });
