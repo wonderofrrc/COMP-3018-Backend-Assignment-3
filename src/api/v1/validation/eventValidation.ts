@@ -8,15 +8,20 @@ export const eventSchemas = {
             capacity: Joi.number().integer().min(5).max(10000).required(),
             registrationCount: Joi.number()
                 .integer()
-                .max(Joi.ref("capacity")),
-            status: Joi.string().valid("active", "cancelled", "completed"),
-            category: Joi.string().valid(
-                "conference",
-                "workshop",
-                "meetup",
-                "seminar",
-                "general"
-            ),
+                .max(Joi.ref("capacity"))
+                .default(0),
+            status: Joi.string()
+                .valid("active", "cancelled", "completed")
+                .default("active"),
+            category: Joi.string()
+                .valid(
+                    "conference",
+                    "workshop",
+                    "meetup",
+                    "seminar",
+                    "general"
+                )
+                .default("general"),
         }),
     },
 };
