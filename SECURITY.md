@@ -1,6 +1,6 @@
 # Security Configuration
 
-This document explains the custom Helmet.js settings used by the Event Registration API.
+This document explains the custom Helmet.js and CORS settings used by the Event Registration API.
 
 ## Helmet.js Configuration
 
@@ -50,3 +50,39 @@ return helmet({
 2. OWASP Secure Headers Project - https://owasp.org/www-project-secure-headers/
 3. MDN Strict-Transport-Security - https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security
 4. MDN X-Content-Type-Options - https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options
+
+## CORS Configuration
+
+### Configuration Applied
+
+```ts
+return {
+    origin: allowedOrigins,
+    credentials: false,
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    maxAge: 86400,
+};
+```
+
+`allowedOrigins` comes from the `ALLOWED_ORIGINS` environment variable (a comma separated list).
+
+### Justification
+
+1. origin from ALLOWED_ORIGINS - Only browser requests from listed front end URLs get Access-Control-Allow-Origin. Unknown origins are not reflected back, so a random website cannot read API responses in the browser.
+
+2. credentials: false - This API does not use cookies for authentication. Keeping credentials false avoids encouraging credentialed cross origin requests that are not needed.
+
+3. methods GET, POST, PUT, DELETE, OPTIONS - Matches the Event Registration routes. Extra methods are not advertised in preflight responses.
+
+4. allowedHeaders Content-Type and Authorization - Browsers may send these on API calls. Limiting the list reduces what a cross origin page can include in a preflight approved request.
+
+5. maxAge 86400 - Browsers can cache the preflight result for one day. That means fewer OPTIONS requests for the same origin and method.
+
+6. Not using origin "*" - Allowing every origin would let any website call this API from a user's browser. An explicit allow list is safer for a student or production style API.
+
+### Sources
+
+1. MDN CORS - https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS
+2. OWASP HTML5 Security Cheat Sheet (Cross Origin Resource Sharing) - https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html
+3. Express cors package documentation - https://expressjs.com/en/resources/middleware/cors.html
