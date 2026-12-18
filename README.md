@@ -46,3 +46,102 @@ npm start
 ```
 
 The API listens on `http://localhost:3000` by default (or the `PORT` value in `.env`).
+
+## API Request Examples
+
+### 1. Health check
+
+```bash
+curl --location "http://localhost:3000/api/v1/health"
+```
+
+Expected response:
+
+```json
+{
+  "status": "OK",
+  "uptime": 12.345,
+  "timestamp": "2026-12-17T18:00:00.000Z",
+  "version": "1.0.0"
+}
+```
+
+### 2. Get all events
+
+```bash
+curl --location "http://localhost:3000/api/v1/events"
+```
+
+Expected response:
+
+```json
+{
+  "message": "Events retrieved",
+  "count": 1,
+  "data": [
+    {
+      "id": "abc123",
+      "name": "Tech Conference",
+      "date": "2027-06-15T09:00:00.000Z",
+      "capacity": 100,
+      "registrationCount": 0,
+      "status": "active",
+      "category": "conference",
+      "createdAt": "2026-12-01T10:00:00.000Z",
+      "updatedAt": "2026-12-01T10:00:00.000Z"
+    }
+  ]
+}
+```
+
+### 3. Create an event
+
+```bash
+curl --location "http://localhost:3000/api/v1/events" ^
+  --header "Content-Type: application/json" ^
+  --data "{\"name\":\"Tech Conference\",\"date\":\"2027-06-15T09:00:00.000Z\",\"capacity\":100,\"category\":\"conference\"}"
+```
+
+Expected response:
+
+```json
+{
+  "message": "Event created",
+  "data": {
+    "id": "abc123",
+    "name": "Tech Conference",
+    "date": "2027-06-15T09:00:00.000Z",
+    "capacity": 100,
+    "registrationCount": 0,
+    "status": "active",
+    "category": "conference",
+    "createdAt": "2026-12-17T18:00:00.000Z",
+    "updatedAt": "2026-12-17T18:00:00.000Z"
+  }
+}
+```
+
+### 4. Get an event by id
+
+```bash
+curl --location "http://localhost:3000/api/v1/events/abc123"
+```
+
+Expected response:
+
+```json
+{
+  "message": "Event retrieved",
+  "data": {
+    "id": "abc123",
+    "name": "Tech Conference",
+    "date": "2027-06-15T09:00:00.000Z",
+    "capacity": 100,
+    "registrationCount": 0,
+    "status": "active",
+    "category": "conference",
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z"
+  }
+}
+```
