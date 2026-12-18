@@ -106,6 +106,22 @@ import Joi from "joi";
  *         category:
  *           type: string
  *           enum: [conference, workshop, meetup, seminar, general]
+ *     ValidationError:
+ *       type: object
+ *       required:
+ *         - message
+ *       properties:
+ *         message:
+ *           type: string
+ *           example: "Validation error: \"name\" is required"
+ *     NotFoundError:
+ *       type: object
+ *       required:
+ *         - message
+ *       properties:
+ *         message:
+ *           type: string
+ *           example: "Event not found"
  */
 
 export const eventSchemas = {
