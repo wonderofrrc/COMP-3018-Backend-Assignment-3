@@ -145,3 +145,8 @@ Expected response:
   }
 }
 ```
+
+## Documentation
+
+- Local Swagger UI: http://localhost:3000/api-docs
+- Published docs (GitHub Pages): https://wonderofrrc.github.io/COMP-3018-Backend-Assignment-3/
