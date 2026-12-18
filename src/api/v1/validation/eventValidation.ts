@@ -1,5 +1,113 @@
 import Joi from "joi";
 
+/**
+ * @openapi
+ * components:
+ *   schemas:
+ *     Event:
+ *       type: object
+ *       required:
+ *         - id
+ *         - name
+ *         - date
+ *         - capacity
+ *         - registrationCount
+ *         - status
+ *         - category
+ *         - createdAt
+ *         - updatedAt
+ *       properties:
+ *         id:
+ *           type: string
+ *           example: "abc123"
+ *         name:
+ *           type: string
+ *           minLength: 3
+ *           maxLength: 100
+ *           example: "Tech Conference"
+ *         date:
+ *           type: string
+ *           format: date-time
+ *           example: "2027-06-15T09:00:00.000Z"
+ *         capacity:
+ *           type: integer
+ *           minimum: 5
+ *           maximum: 10000
+ *           example: 100
+ *         registrationCount:
+ *           type: integer
+ *           example: 0
+ *         status:
+ *           type: string
+ *           enum: [active, cancelled, completed]
+ *           example: active
+ *         category:
+ *           type: string
+ *           enum: [conference, workshop, meetup, seminar, general]
+ *           example: conference
+ *         createdAt:
+ *           type: string
+ *           format: date-time
+ *         updatedAt:
+ *           type: string
+ *           format: date-time
+ *     EventCreate:
+ *       type: object
+ *       required:
+ *         - name
+ *         - date
+ *         - capacity
+ *       properties:
+ *         name:
+ *           type: string
+ *           minLength: 3
+ *           maxLength: 100
+ *           example: "Tech Conference"
+ *         date:
+ *           type: string
+ *           format: date-time
+ *           example: "2027-06-15T09:00:00.000Z"
+ *         capacity:
+ *           type: integer
+ *           minimum: 5
+ *           maximum: 10000
+ *           example: 100
+ *         registrationCount:
+ *           type: integer
+ *           default: 0
+ *           example: 0
+ *         status:
+ *           type: string
+ *           enum: [active, cancelled, completed]
+ *           default: active
+ *         category:
+ *           type: string
+ *           enum: [conference, workshop, meetup, seminar, general]
+ *           default: general
+ *     EventUpdate:
+ *       type: object
+ *       properties:
+ *         name:
+ *           type: string
+ *           minLength: 3
+ *           maxLength: 100
+ *         date:
+ *           type: string
+ *           format: date-time
+ *         capacity:
+ *           type: integer
+ *           minimum: 5
+ *           maximum: 10000
+ *         registrationCount:
+ *           type: integer
+ *         status:
+ *           type: string
+ *           enum: [active, cancelled, completed]
+ *         category:
+ *           type: string
+ *           enum: [conference, workshop, meetup, seminar, general]
+ */
+
 export const eventSchemas = {
     create: {
         body: Joi.object({
