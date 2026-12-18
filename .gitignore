@@ -3,4 +3,6 @@ dist/
 serviceAccountKey.json
 .env
 *.log
+openapi.json
+docs/
 
